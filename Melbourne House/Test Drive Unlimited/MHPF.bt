@@ -2,14 +2,19 @@
 //--- 010 Editor v9.0 Binary Template
 //
 //      File: MHPF
-//   Authors: Nenkai#9075
+//   Authors: Nenkai
 //   Version: 1.0
 //   Purpose: Test Drive Unlimited PSP/PS2 Melbourne House Packed File
 //  Category: 
 // File Mask: *.pck
 //  ID Bytes: 4D 48 50 46 // MHPF
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 typedef struct
 {

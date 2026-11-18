@@ -9,7 +9,12 @@
 // File Mask: *.sxd|*.sxd1|*.sxd3
 //  ID Bytes: 53 58 44 46
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 #include "Chunks/Sndx_ToneMapChunk.bt"
 #include "Chunks/Sndx_NameChunk.bt"

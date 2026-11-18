@@ -9,7 +9,12 @@
 // File Mask: *.uib
 //  ID Bytes: 55 49 42 00
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 const uint64 Sky_400<hidden=true> = 0xF8BD38;
 const uint64 Sky_500<hidden=true> = 0xE9A50E;

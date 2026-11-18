@@ -9,7 +9,12 @@
 // File Mask: 
 //  ID Bytes: 
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 /* Notes: This file is TFIT encrypted first. It provides a way to hash check
           certain local files such as car zips and ui.zip. 

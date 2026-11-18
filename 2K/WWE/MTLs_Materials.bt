@@ -9,7 +9,12 @@
 // File Mask: .mtls
 //  ID Bytes: 4D 54 4C 73
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 // Supports MTLs V5 and MTLs V6 (where MTL! Version is 3)
 int Align(int pos, int alignment) {

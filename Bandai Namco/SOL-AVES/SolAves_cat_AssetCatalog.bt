@@ -1,0 +1,226 @@
+//------------------------------------------------
+//--- 010 Editor v16.0.2 Binary Template
+//
+//      File: Bandai Namco SOL-AVES Engine Catalog
+//   Authors: Nenkai, mvit
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: *.cat
+//  ID Bytes: 50 41 52 43
+//   History: 
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
+
+typedef uint OffsetT <format=hex, fgcolor=cRed>;
+typedef uint CountT <fgcolor=cGreen>;
+typedef uint64 XXH3Custom <comment="XXH364 (Custom)">;
+typedef uint64 XXH3 <comment="XXH364">;
+
+typedef struct
+{
+    byte Hash[0x10];
+} XXH3_128 <comment="XXH3_128">;
+
+typedef struct
+{
+    byte Hash[0x20];
+} SHA256 <comment="SHA256">;
+
+struct
+{
+    uint Magic <comment="Checked">;  
+    uint Version <comment="Checked, beta = 4">;
+    uint64 ToCSize <format=hex>;
+    uint64 Field_0x10;
+    SHA256 ToCHash;
+} Header <bgcolor=cPurple>;
+
+typedef enum <XXH3Custom>
+{
+    Texture = 0xe207ff98b2318b34,                     // "PTEX", phx:Texture
+    Mesh = 0x3dfaf408fcf2fec8,                        // "PMSH", phx:Mesh
+    Material = 0xb935567b570e4fae,                    // "PMTR", phx:Material
+    Animation = 0xab98b88861a40aea,                   // "PANM", phx:Animation
+    SoundAudioSourceAsset = 0x148b3e57c0bc8b45,       // "PSND", snd:SoundAudioSourceAsset
+    Raw = 0x16ca37bd858404d5,                         // "RAW",  unknown class (no FlatBuffers root)
+    AnimationSequenceAsset = 0xae0491d332cc870e,      // "PASQ", phx:AnimationSequenceAsset
+    Effect = 0x10262e81570397a8,                      // "PEFF", phx:Effect
+    Prefab = 0x6cbc35e7648d7a47,                      // "Pfab", phx:Prefab
+    Skeleton = 0x39cee52894585e7d,                    // "PSKT", phx:Skeleton
+    SkeletonSource = 0xc50178f3ea870ec8,              // "PSKS", phx:SkeletonSource
+    SoundToneAsset = 0x045fc7a9efa15ca4,              // "PSND", snd:SoundToneAsset
+    SoundCommandAsset = 0xec470e7b2e058081,           // "PSND", snd:SoundCommandAsset
+    AnimationList = 0x36cda108b09bfd33,               // "PANL", phx:AnimationList
+    SoundBankAsset = 0xfdac2382557f9fd4,              // "PSND", snd:SoundBankAsset
+    Scene2 = 0xeec3e237adc3068f,                      // "PSNE", phx:Scene2
+    AssetList = 0xe5c3c696eb579f5f,                   // "PALT", phx:AssetList
+    SoundGameInteractionAsset = 0x896489fbc8f21720,   // "PSND", snd:SoundGameInteractionAsset
+    Shader = 0xffe88df8d27f503d,                      // "PSHD", phx:Shader
+    SoundSettingAsset = 0xaa8eaf61496e23af,           // "PSND", snd:SoundSettingAsset
+    AnimationMirror = 0x6ef3c87ef89c01b7,             // "PMIR", phx:AnimationMirror
+    DynamicBone = 0x08d6a1d8744bbf9a,                 // "PDYB", phx:DynamicBone
+    RenderPipeline = 0xc98962375b836e17,              // "PRPL", phx:RenderPipeline
+    DynamicBoneBlend = 0xe80088299c827c62,            // "PDBB", phx:DynamicBoneBlend
+    ComposedFontAsset = 0x0ab09b99bb2a9737,           // "PCFT", phx:ComposedFontAsset
+    FontAsset = 0x6e8b7b461c0bf981,                   // "PFNT", phx:FontAsset
+    TextStyleAsset = 0x51272645a81a584b,              // "PSTY", phx:TextStyleAsset
+    SharedColor = 0xd0b0b6855b10bfb2,                 // "PCOL", phx:SharedColor
+    ShaderGraph = 0xa518bd0ef7cb69c1,                 // "PSHD", phx:ShaderGraph
+    SoundEffectAsset = 0x6a464e1047ac9626,            // "PSND", snd:SoundEffectAsset
+    SoundToneGroupAsset = 0x06b59c4aad782fba,         // "PSND", snd:SoundToneGroupAsset
+    Viewport = 0xd288116266722135,                    // "PVPT", phx:Viewport
+    SoundSettingPackageAsset = 0x123439f3a7277d0a,    // "PSND", snd:SoundSettingPackageAsset
+    SoundDeviceAsset = 0xa0d53089ac74f454,            // "PSND", snd:SoundDeviceAsset
+    SoundListenerAsset = 0x11b3e59f32171e02,          // "PSND", snd:SoundListenerAsset
+    ActiveGroupPreset = 0x01bdad3352e6b092,           // "PAGP", phx:ActiveGroupPreset
+    SoundAudioBusAsset = 0x2de54f1a149083d9,          // "PSND", snd:SoundAudioBusAsset
+    EffectScript = 0xb643842c3e7b9f5d,                // "PEFS", phx:EffectScript
+    SoundDebugPackageAsset = 0xb11e654ac62ddb5b,      // "PSND", snd:SoundDebugPackageAsset
+    PhysicsMaterial = 0xd5ce6d9fa0591a73,             // "PPHM", phx:PhysicsMaterial
+} AssetType;
+
+// "5b96af9e1a05a584": "/game/chara/rider/magolor/normal/animation/body.assetlist",
+union                            
+{                                
+    //byte ToC[Header.ToCSize];  
+    struct
+    {
+        struct
+        {
+            OffsetT ChunkSize <format=hex>;
+            CountT NumAssetFiles;
+            uint Unk0x08;
+            SHA256 AssetFileBodyHashes[NumAssetFiles];
+        } AssetContainerHashes;
+        
+        FSeek(startof(AssetContainerHashes.ChunkSize) + AssetContainerHashes.ChunkSize);
+        struct
+        {
+            OffsetT ChunkSize;
+            CountT FileCount;
+            struct
+            {
+                XXH3Custom AssetID <format=hex>;
+                int DependencyListIndex;
+                int AssetInfoIndex;
+            } AssetDesc[FileCount] <optimize=false>;
+        } AssetHashes <bgcolor=cYellow>;
+    
+   
+        FSeek(startof(AssetHashes.ChunkSize) + AssetHashes.ChunkSize);
+        struct
+        {
+            OffsetT ChunkSize;
+            CountT NumEntries;
+            
+            struct
+            {
+                uint64 AssetPath <format=hex>;
+                XXH3Custom AssetID <format=hex>;
+            } AssetPathToID[NumEntries] <comment="Ordered by AssetPath for binary search">;
+        } AssetPathToIDLUT <bgcolor=cDkYellow>;
+        
+        // TODO: Figure this out, this is not "DataChunks"
+        FSeek(startof(AssetPathToIDLUT.ChunkSize) + AssetPathToIDLUT.ChunkSize);
+        struct
+        {
+            OffsetT ChunkOffset;
+            CountT NumEntries;
+            
+            struct
+            {
+                XXH3_128 Hash;
+                uint64 AssetBlobIndex;
+                uint64 Unk4 <comment="Always 0">;
+                uint64 Size <format=hex>;
+            } Entry[NumEntries] <optimize=false>;
+        } DataChunks <bgcolor=cBlack>;
+        
+        FSeek(startof(DataChunks.ChunkOffset) + DataChunks.ChunkOffset);
+        struct
+        {
+            OffsetT Offset0x00;
+            CountT NumEntries;
+            int Offsets[NumEntries];
+            
+            local int pos = FTell();
+            for (local int i = 0; i < NumEntries; i++)
+            {
+                FSeek(pos + Offsets[i]);
+                
+                struct
+                {
+                    int NumElems;
+                    if (NumElems)
+                        int AssetIndex[NumElems];
+                } DependencyList <optimize=false>;
+            }
+        } DependencyLists <bgcolor=cBlue>;
+        
+        FSeek(startof(DependencyLists.Offset0x00) + DependencyLists.Offset0x00);
+        struct
+        {
+            uint EntriesSize <format=hex>;
+            CountT NumEntries;
+            struct
+            {
+                XXH3Custom SourceAssetID <format=hex>;
+                XXH3 LocaleHash <format=hex>;
+                XXH3Custom TargetAssetID <format=hex> ;
+            } LocalRedirect[NumEntries] <bgcolor=cRed, read=Str("%LX -> %LX", SourceAssetID, TargetAssetID)>;
+        } LocaleRedirects;
+
+        struct
+        {
+            OffsetT ChunkSize;
+            CountT NumEntries;
+            OffsetT EntryOffsets[NumEntries];
+    
+            local int pos = FTell();
+            for (local int i = 0; i < NumEntries; i++)
+            {
+                FSeek(pos + EntryOffsets[i]);
+                
+                struct
+                {
+                    uint64 NumSections;
+                    XXH3Custom AssetPathHash <format=hex>;
+                    AssetType AssetTypeHash <format=hex>;
+                    uint64 what <format=hex>;
+                    uint64 what2 <format=hex>;
+
+                    struct
+                    {
+                        byte Hash[0x08];
+                        uint64 AssetBlobIndex;
+                        uint64 Empty;
+                        uint64 Size;
+                        XXH3_128 Hash;
+                    } Section[NumSections] <optimize=false>;
+                } AssetInfo;
+            }
+        } AssetInfos <bgcolor=cWhite, comment="Links assets to each of their blobs">;
+        
+        FSeek(startof(AssetInfos.ChunkSize) + AssetInfos.ChunkSize);
+        struct
+        {
+            int ChunkSize;
+            uint AssetBlobCount;
+            
+            struct
+            {
+                uint AssetDataFileIndex;
+                uint IsCompressed;
+                uint64 FileOffset <format=hex>;
+                uint64 Size <format=hex>;
+                uint64 UncompressedSize <format=hex>;
+                SHA256 Hash;
+            } AssetBlob[AssetBlobCount] <bgcolor=cGreen>;
+        } AssetBlobs <comment="All asset blobs data locations">;
+    } ToC <open=true>;
+} ToCUnion <open=true>;

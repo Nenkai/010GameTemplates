@@ -9,7 +9,12 @@
 // File Mask: 
 //  ID Bytes: 
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 // Debug symbols were used from the MAC version for RE'ing
 // Relevant functions: Height_Initialise, Height_BringPolygonIntoCache, Height_BringCellIntoCache

@@ -9,7 +9,12 @@
 // File Mask: *.idl
 //  ID Bytes: 69 64 6C 74
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 // These files are present under timeline.pac
 // i.e chara/c1001/pack/timeline/t001/common or wep_swd_emp, etc

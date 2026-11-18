@@ -9,7 +9,12 @@
 // File Mask: 
 //  ID Bytes: 
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 // NOTE! This file is a flatbuffer file which is also very incomplete
 // It is not supposed to be mapped out, but only did to more easily reverse up the original schema

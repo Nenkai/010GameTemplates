@@ -9,7 +9,12 @@
 // File Mask: *.shader
 //  ID Bytes: 62 6F 79 73
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 const uint HEADER_SIZE = 0x10;
 const uint START_DATA_OFFSET = HEADER_SIZE + 0xE0 * 32; // Max 32?

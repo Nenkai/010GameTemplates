@@ -1,0 +1,298 @@
+//------------------------------------------------
+//--- 010 Editor v16.0.2 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
+
+// Only for debugging. Use the actual flatbuffer file.
+// https://github.com/Nenkai/SolAvesTools/blob/master/SolAvesTools.Files.FlatBuffers/PhoenixSound_PSND.fbs
+
+LittleEndian();
+
+typedef struct
+{
+    int FieldOffsetTableNegative <format=hex, fgcolor=cRed>;
+    
+    FSeek(startof(FieldOffsetTableNegative) - FieldOffsetTableNegative);
+    short OffsetTableSize;
+    short OffsetTable[(OffsetTableSize / sizeof(ushort)) - 1] <format=hex, fgcolor=cRed>;
+    FSeek(FileSize());
+} FlatArkFields <bgcolor=cBlack>;
+
+typedef struct
+{
+    int FieldsOffset <format=hex, fgcolor=cRed>;
+    FSeek(startof(FieldsOffset) + FieldsOffset);
+    
+    FlatArkFields Fields;
+    FSeek(FileSize());
+} FlatArkHeader <bgcolor=cPurple>;
+
+FlatArkHeader Hdr;
+
+if (exists(Hdr.Fields.OffsetTable[1]) && Hdr.Fields.OffsetTable[1])
+    Printf("Check Hdr.Fields.OffsetTable[1]\n");
+
+if (exists(Hdr.Fields.OffsetTable[2]) && Hdr.Fields.OffsetTable[2])
+    Printf("Check Hdr.Fields.OffsetTable[2]\n");
+    
+if (exists(Hdr.Fields.OffsetTable[3]) && Hdr.Fields.OffsetTable[3])
+{
+    FSeek(startof(Hdr.Fields) + Hdr.Fields.OffsetTable[3]);
+    byte Field3_UnionType;
+}
+    
+if (exists(Hdr.Fields.OffsetTable[4]) && Hdr.Fields.OffsetTable[4])
+{
+    FSeek(Hdr.FieldsOffset + Hdr.Fields.OffsetTable[4]);
+    struct
+    {
+        uint DataOffset <bgcolor=cYellow>;
+        FSeek(startof(DataOffset) + DataOffset);
+        
+        FlatArkFields Fields;
+        
+        if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[1]);
+            int Field1_TypeMaybe <bgcolor=cBlue>;
+        }
+        
+        if (exists(Fields.OffsetTable[2]) && Fields.OffsetTable[2])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[2]);
+            struct
+            {
+                uint DataOffset <bgcolor=cYellow>;
+                FSeek(startof(DataOffset) + DataOffset);
+                int NumEntries <bgcolor=cYellow>;
+                
+                if (NumEntries)
+                {
+                    int Offsets[NumEntries] <bgcolor=cYellow>;   
+                    
+                    for (local int j = 0; j < NumEntries; j++)
+                    {
+                         FSeek(startof(Offsets[j]) + Offsets[j]);
+                         struct
+                         {
+                             FlatArkFields Fields;
+                             
+                             if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+                                Printf("Check Fields.OffsetTable[1]\n");
+                                
+                             FSeek(startof(Fields) + Fields.OffsetTable[2]);
+                             uint64 Field2 <format=hex, bgcolor=cBlue>;
+                
+                         } Nested;
+                    }
+                }
+            } Field2;
+        }
+        
+        if (exists(Fields.OffsetTable[3]) && Fields.OffsetTable[3])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[3]);
+            uint64 Field3_HashUnk <format=hex, bgcolor=cBlue>;
+        }
+        
+        if (exists(Fields.OffsetTable[4]) && Fields.OffsetTable[4])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[4]);
+            int Field4_FileSize <format=hex, bgcolor=cBlue>;
+        }
+        
+        if (exists(Fields.OffsetTable[5]) && Fields.OffsetTable[5])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[5]);
+            int Field5_AbsoluteDataOffset <format=hex, bgcolor=cBlue>;
+        }
+        
+        if (exists(Fields.OffsetTable[6]) && Fields.OffsetTable[6])
+            Printf("Check Fields.OffsetTable[6]\n");
+            
+        if (exists(Fields.OffsetTable[7]) && Fields.OffsetTable[7])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[7]);
+            struct
+            {
+                uint DataOffset <bgcolor=cYellow>;
+                FSeek(startof(DataOffset) + DataOffset);
+                
+                FlatArkFields Fields;
+                
+                if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+                    Printf("Check Fields.OffsetTable[1]\n");
+                    
+                FSeek(startof(Fields) + Fields.OffsetTable[2]);
+                uint64 Field2 <format=hex, bgcolor=cBlue>;
+            } Field7;
+        }
+        
+        if (exists(Fields.OffsetTable[8]) && Fields.OffsetTable[8])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[8]);
+            struct
+            {
+                uint DataOffset <bgcolor=cYellow>;
+                FSeek(startof(DataOffset) + DataOffset);
+                
+                FlatArkFields Fields;
+                
+                if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+                    Printf("Check Fields.OffsetTable[1]\n");
+                    
+                if (exists(Fields.OffsetTable[2]) && Fields.OffsetTable[2])
+                    Printf("Check Fields.OffsetTable[2]\n");
+                    
+                if (exists(Fields.OffsetTable[3]) && Fields.OffsetTable[3])
+                {
+                    FSeek(startof(Fields) + Fields.OffsetTable[3]);
+                    byte Field3_IsSoundStreamFile <format=hex, bgcolor=cBlue>;
+                }
+                
+                if (exists(Fields.OffsetTable[4]) && Fields.OffsetTable[4])
+                {
+                    FSeek(startof(Fields) + Fields.OffsetTable[4]);
+                    uint64 Field4_FolderNumber <bgcolor=cBlue>;
+                }
+                
+                if (exists(Fields.OffsetTable[5]) && Fields.OffsetTable[5])
+                {
+                    FSeek(startof(Fields) + Fields.OffsetTable[5]);
+                    int Field5_FileName <bgcolor=cBlue>;
+                }
+            } Field8;
+        }
+            
+        if (exists(Fields.OffsetTable[9]) && Fields.OffsetTable[9])
+        {
+            FSeek(startof(Fields) + Fields.OffsetTable[9]);
+            struct
+            {
+                uint DataOffset <bgcolor=cYellow>;
+                FSeek(startof(DataOffset) + DataOffset);
+                
+                FlatArkFields Fields;
+                
+                FSeek(startof(Fields) + Fields.OffsetTable[2]);
+                struct
+                {
+                    uint DataOffset <bgcolor=cYellow>;
+                    FSeek(startof(DataOffset) + DataOffset);
+                    int NumEntries <bgcolor=cYellow>;
+                    
+                    if (NumEntries)
+                    {
+                        int Offsets[NumEntries] <bgcolor=cYellow>;   
+                        
+                        for (local int j = 0; j < NumEntries; j++)
+                        {
+                            FSeek(startof(Offsets[j]) + Offsets[j]);
+                            struct
+                            {
+                                FlatArkFields Fields;
+
+                                if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+                                    Printf("Check Fields.OffsetTable[1]\n");
+                                    
+                                if (exists(Fields.OffsetTable[2]) && Fields.OffsetTable[2])
+                                {
+                                    FSeek(startof(Fields) + Fields.OffsetTable[2]);
+                                    uint64 Field2 <format=hex, bgcolor=cBlue>;
+                                }
+                                
+                                if (exists(Fields.OffsetTable[3]) && Fields.OffsetTable[3])
+                                {
+                                    FSeek(startof(Fields) + Fields.OffsetTable[3]);
+                                    float Field3 <format=hex, bgcolor=cBlue>;
+                                }
+                                
+                                if (exists(Fields.OffsetTable[4]) && Fields.OffsetTable[4])
+                                {
+                                    struct
+                                    {
+                                        FSeek(startof(Fields) + Fields.OffsetTable[4]);
+                                        uint DataOffset <bgcolor=cYellow>;
+                                        
+                                        FSeek(startof(DataOffset) + DataOffset);
+                                        int NumEntries <bgcolor=cYellow>;
+                                        
+                                        if (NumEntries)
+                                        {
+                                            int Offsets[NumEntries] <bgcolor=cYellow>;   
+                                            
+                                            for (local int j = 0; j < NumEntries; j++)
+                                            {
+                                                FSeek(startof(Offsets[j]) + Offsets[j]);
+                                                struct
+                                                {
+                                                    FlatArkFields Fields_;
+                                                    
+                                                    if (exists(Fields_.OffsetTable[1]) && Fields_.OffsetTable[1])
+                                                       Printf("Check Fields.OffsetTable[1]\n");
+                                                       
+                                                    if (exists(Fields_.OffsetTable[2]) && Fields_.OffsetTable[2])
+                                                    {
+                                                        FSeek(startof(Fields_) + Fields_.OffsetTable[2]);
+                                                        float Field2 <format=hex, bgcolor=cBlue>;
+                                                    }
+                                                    
+                                                    if (exists(Fields_.OffsetTable[3]) && Fields_.OffsetTable[3])
+                                                    {
+                                                        FSeek(startof(Fields_) + Fields_.OffsetTable[3]);
+                                                        float Field3 <format=hex, bgcolor=cBlue>;
+                                                    }
+                                        
+                                                } Nested;
+                                            }
+                                        }
+                                    } Field4;
+                                }
+                            } Nested;
+                        }
+                    }
+                } Field2;
+            } Field9;
+        }
+    } Field3_Union;
+}
+
+if (exists(Hdr.Fields.OffsetTable[5]) && Hdr.Fields.OffsetTable[5])
+{
+    FSeek(Hdr.FieldsOffset + Hdr.Fields.OffsetTable[5]);
+    struct
+    {
+        uint DataOffset <bgcolor=cYellow>;
+        FSeek(startof(DataOffset) + DataOffset);
+        int NumEntries <bgcolor=cYellow>;
+        int Offsets[NumEntries] <bgcolor=cYellow>;
+        
+        for (local int j = 0; j < NumEntries; j++)
+        {
+             FSeek(startof(Offsets[j]) + Offsets[j]);
+             struct
+             {
+                 FlatArkFields Fields;
+    
+                 if (exists(Fields.OffsetTable[1]) && Fields.OffsetTable[1])
+                 {
+                    FSeek(startof(Fields) + Fields.OffsetTable[1]);
+                    int Field1_Key <format=hex, bgcolor=cBlue>;
+                }
+             } Nested;
+        }
+    } Field4;
+}

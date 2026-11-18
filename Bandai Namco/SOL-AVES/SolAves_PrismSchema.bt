@@ -9,7 +9,12 @@
 // File Mask: schema.bin
 //  ID Bytes: 50 72 69 73 6D 5F 53 42
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 // Prism allows declaring components at runtime for their ECS system
 // It's kind of a custom type/reflection system type thing

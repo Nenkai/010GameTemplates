@@ -9,7 +9,13 @@
 // File Mask: *.pkzl
 //  ID Bytes: 70 6B 7A 6C
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
+
 // Incase you wonder, reversed this only to datamine and find relevant information for
 // Granblue Fantasy: Relink :p, I got no clue about this game
 

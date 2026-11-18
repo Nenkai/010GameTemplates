@@ -9,7 +9,12 @@
 // File Mask: *.dat
 //  ID Bytes: 44 41 54 00
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 typedef uint CountT <fgcolor=cGreen>;
 typedef uint SizeT <fgcolor=cYellow, format=hex>;

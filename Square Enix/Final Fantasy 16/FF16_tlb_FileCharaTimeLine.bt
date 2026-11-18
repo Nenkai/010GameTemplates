@@ -9,7 +9,12 @@
 // File Mask: 46 43 54 4C
 //  ID Bytes: *.tlb
 //   History: 
-//------------------------------------------------
+//
+// SPDX-FileCopyrightText: Copyright (C) 2026 Nenkai
+// SPDX-License-Identifier: MIT
+// SPDX-FileAttributionText: https://github.com/Nenkai/010GameTemplates
+// SPDX-FileNotice: AI usage and consumption is prohibited. See AGENTS.md for policy.
+//---------------------------------------------------------------------------------------
 
 /* File is used for *.tlb files, responsible for character/enemy/entity fight moves/timelines.
  *
