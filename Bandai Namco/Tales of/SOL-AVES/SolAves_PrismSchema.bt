@@ -1,0 +1,436 @@
+//------------------------------------------------
+//--- 010 Editor v16.0.2 Binary Template
+//
+//      File: SOL-Aves Prism Schema File
+//   Authors: Nenkai
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: schema.bin
+//  ID Bytes: 50 72 69 73 6D 5F 53 42
+//   History: 
+//------------------------------------------------
+
+// Prism allows declaring components at runtime for their ECS system
+// It's kind of a custom type/reflection system type thing
+// https://en.wikipedia.org/wiki/Entity_component_system
+
+// The schema defines all the components, built-in components
+// Before the schema is bound, there is a compatibility check happening first
+// All built-in modules defined in the executable are checked in the schema one by one.
+// (component hashes must match, size and alignment must match, and the same goes for their fields (size+offset))
+// If all components are compatible, only then the schema is bound, otherwise the file is rejected.
+
+// There is a debug (string?) table, that is stripped in release. See: Identifier table.
+
+BitfieldDisablePadding();
+
+typedef uint OffsetT <format=hex, fgcolor=cRed>;
+typedef uint CountT <fgcolor=cGreen>;
+
+local int DataSizes[13] = {1,2,4,8, 1,2,4,8, 4,8, 1,4,4};
+local int cdBase = 0;
+
+typedef struct
+{
+    int Id : 24;
+    enum <byte>
+    {
+        None = 0,
+        DebugDataOffset = 1,
+        ValueTableOffset = 2,
+        ComponentDefId = 3,
+        FieldDefId = 4,
+        Unk0x40 = 5,
+        FieldValueInfoId = 6,
+        ComponentValueInfoId = 7,
+        RefTypeId = 9,
+        IdentifierId = 10,
+    } Type;
+} IdUnion <optimize=false, read=(Type == None ? "<none>" : Str("%d (%s)", Id, EnumToString(Type)))>;
+
+typedef enum <byte>
+{
+    ValueType_ComponentRef = 0,
+    ValueType_Array = 2,
+    ValueType_Vector = 3,
+    ValueType_String1 = 4,
+    ValueType_String2 = 5,
+    ValueType_UnmanagedPtr = 8,
+} ValueType;
+
+typedef enum <byte>
+{
+    ValuePrimType_Byte = 0,
+    ValuePrimType_Short = 1,
+    ValuePrimType_Int = 2,
+    ValuePrimType_Long = 3,
+    
+    ValuePrimType_Byte2 = 4,
+    ValuePrimType_Short2 = 5,
+    ValuePrimType_Int2 = 6,
+    ValuePrimType_Long2 = 7,
+    
+    ValuePrimType_Float = 8,
+    ValuePrimType_Double = 9,
+    
+    ValuePrimType_Bool = 10,
+    ValuePrimType_Int3 = 11,
+    ValuePrimType_Int4 = 12,
+} ValuePrimitiveType;
+
+typedef struct 
+{
+    uint Offset <format=hex>;
+    IdUnion Blob;
+} PrismPtr <read=Str("blob %d + 0x%X", Blob.Id, Offset)>;
+
+int AlignUp(int v, int a) 
+{ 
+    return a > 0 ? (v + a - 1) / a * a : v; 
+}
+
+int TypeSizeAlign(int typeIdx, int &align) 
+{
+    local int base = cdBase + typeIdx * 0x4C;
+    local int kind = ReadUByte(base + 0x0C);
+    local int code, s;
+    if (kind == 1) // Struct
+    { 
+        align = ReadUByte(base + 0x11); 
+        return ReadInt(base); 
+    }
+    
+    if (kind == 2) // Primitive
+    { 
+        code = ReadUByte(base + 0x0E);
+        s = (code >= 1 && code <= 13) ? DataSizes[code - 1] : 0;
+        align = s; 
+        return s; 
+    }
+    
+    // Pointer
+    align = 8; 
+    return 8;
+}
+
+int DescSizeAlign(int p, int &align) 
+{
+    local ubyte type = ReadUByte(p);
+    local int ea = 1, es;
+    if (type & 0x80) 
+    { 
+        es = ((type & 0x7F) >= 1 && (type & 0x7F) <= 13) ? DataSizes[(type & 0x7F) - 1] : 0; 
+        align = es; 
+        return es; 
+    }
+    
+    switch (type) 
+    {
+        case ValueType_ComponentRef: 
+            return TypeSizeAlign(ReadInt(p + 1) & 0xFFFFFF, align);
+        case ValueType_Array: 
+            es = DescSizeAlign(p + 5, ea); 
+            align = ea;
+            return AlignUp(es, ea) * ReadUInt(p + 1);
+    }
+    
+    // 3/4/5/8 = pointers
+    align = 8; 
+    return 8;
+}
+
+// NOTE! Values from nested components aren't read correctly yet!
+struct PrismValue;
+typedef struct (int descPos) 
+{
+    local ubyte type = ReadUByte(descPos);
+    local int primCode = 0, cp = 0, kind = -1;
+
+    if (type & 0x80)
+    {
+        primCode = type & 0x7F;
+    }
+    else if (type == ValueType_ComponentRef) 
+    {
+        cp = cdBase + (ReadUInt(descPos + 1) & 0xFFFFFF) * 0x4C;
+        kind = ReadUByte(cp + 0x0C);
+        if (kind == 2) 
+            primCode = ReadUByte(cp + 0x0E);
+    }
+
+    if (primCode != 0) 
+    {
+        switch (primCode - 1) 
+        {
+            case ValuePrimType_Byte:   byte   V; break;   
+            case ValuePrimType_Short:  short  V; break;
+            case ValuePrimType_Int:    int    V; break;   
+            case ValuePrimType_Long:   int64  V; break;
+            case ValuePrimType_Byte2:  ubyte  V; break;   
+            case ValuePrimType_Short2: ushort V; break;
+            case ValuePrimType_Int2:   uint   V; break;   
+            case ValuePrimType_Long2:  uint64 V; break;
+            case ValuePrimType_Float:  float  V; break;   
+            case ValuePrimType_Double: double V; break;
+            case ValuePrimType_Bool:   ubyte  V; break;   
+            default:                   int    V; break;
+        }
+    }
+    else if (type == ValueType_Array) 
+    {
+        local uint length = ReadUInt(descPos + 1);
+        local int align = 1;
+        local int es = DescSizeAlign(descPos + 5, align);
+        local int pos;
+        for (local int i = 0; i < length && i < 65536; i++) 
+        {
+            pos = FTell();
+            PrismValue Elem(descPos + 5);
+            FSeek(pos + AlignUp(es, align));
+        }
+    } 
+    else if (type == ValueType_ComponentRef && kind == 1)
+    {
+        // inline struct
+        if (ReadInt(cp) > 0) 
+            byte StructBytes[ReadInt(cp)];
+    }
+    else if (type == ValueType_ComponentRef || type == ValueType_String1 || 
+             type == ValueType_String2 || type == ValueType_Vector)
+    {
+        PrismPtr Ptr;
+    }
+    else
+    {
+        uint64 UnmanagedPtr <format=hex>;
+    }
+} PrismValue <optimize=false>;
+
+typedef struct 
+{
+    ubyte Type <format=hex>;
+    if ((Type & 0x80) == 0) 
+    {
+        switch (Type) 
+        {
+            case ValueType_ComponentRef: IdUnion ComponentId; break;
+            case ValueType_Array:        uint ArrayLength;    break;
+        }
+    }
+} PrismValueType <read=PrismValueTypeToStr, optimize=false>;
+
+string PrismValueTypeToStr(PrismValueType& this_) 
+{
+    if (this_.Type & 0x80) 
+    {
+        local ValuePrimitiveType primType = (this_.Type & 0x7F) - 1;
+        return Str("Primitive (%s)", EnumToString(primType)); 
+    }
+    
+    switch (this_.Type) 
+    {
+        case ValueType_ComponentRef: 
+            return Str("ComponentId (%d)", this_.ComponentId.Id); 
+        case ValueType_Array: 
+            return Str("Array[%u]", this_.ArrayLength);
+        case ValueType_Vector: 
+            return "Vector";
+        case ValueType_String1: 
+        case ValueType_String2: 
+            return "String";
+        case ValueType_UnmanagedPtr: 
+            return "UnmanagedPtr";
+    }
+    
+    return "?";
+}
+
+typedef struct 
+{
+    int Size <format=hex>;
+    
+    local int end = FTell() + Size;
+    while (FTell() < end) 
+        PrismValueType ValueType_;
+} PrismValueInfo <bgcolor=cDkYellow, optimize=false>;
+
+///////////////////////////////////////////////////
+// Main Header
+///////////////////////////////////////////////////
+struct
+{
+    uint64 Magic <format=hex, comment="Checked. Must be 0x42535F6D73697250">;
+    uint Version <comment="Kirby Air Riders: 103">;
+    byte Flags;
+    uint64 HashForPrefabs1 <format=hex>;
+    uint64 HashForPrefabs2 <format=hex>;
+    byte Pad[0x03];
+    uint Unused_0x20 <format=hex>;
+    uint FileSizeDebug <comment="Guessed. File size + debug data (stripped)", format=hex>;
+    uint FileSize <comment="Guessed. Not used.", format=hex>;
+    uint Unused_0x2C;
+    
+    Printf("Schema Version: %d\n", Version);
+    Printf("HashForPrefabs1: %LX\n", HashForPrefabs1);
+    Printf("HashForPrefabs2: %LX\n", HashForPrefabs2);
+    
+    if (Version != 103)
+        Warning("WARNING: Schema version probably unsupported, expected 103 (from Kirby Air Riders)");
+
+    struct
+    {
+        uint DebugDataOffset <comment="Guessed. Not used.", format=hex>;
+        OffsetT ValueTableOffset;
+        OffsetT ComponentDefsOffset;
+        OffsetT FieldDefsOffset;
+        OffsetT EntriesOffset0x40;
+        OffsetT FieldValueInfosOffset;
+        OffsetT ComponentToFieldValueInfosOffset;
+        OffsetT BuiltinComponentRefToComponentsOffset;
+        OffsetT RefComponentsOffset;
+        OffsetT PrismIdentifierLUTOffset;
+        uint Unused_0x58;
+    } Offsets;
+    
+    struct
+    {
+        uint DebugDataSize <comment="Guessed. Not used.", format=hex>;
+        uint ValueTableSize <format=hex>;
+        CountT ComponentDefCount;
+        CountT FieldDefCount;
+        CountT Count_0x6C;
+        CountT FieldValueInfoCount;
+        CountT ComponentToFieldValueInfoCount;
+        CountT BuiltinComponentRefToComponentCount;
+        CountT RefComponentCount;
+        CountT PrismIdentifierLUTEntryCount;
+        uint Unused_0x84;
+    } Counts;
+} PrismSchemaBinaryHeader <size=0x88, bgcolor=cPurple>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.ValueTableOffset);
+byte ValueTable[PrismSchemaBinaryHeader.Counts.ValueTableSize];
+
+cdBase = startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.ComponentDefsOffset;
+FSeek(cdBase);
+struct
+{
+    int ByteSize <format=hex, comment="Used to check if a component is compatible before applying the schema.">;
+    ushort ThisTypeId <comment="Not used.">;
+    ushort FieldCount;
+    ushort Field_0x08;
+    short BuiltinComponentId <comment="Up to 512, Used if Flags & 0x20">;
+    enum <byte>
+    {
+        TypeKind_Object = 0,
+        TypeKind_Struct = 1,
+        TypeKind_Primitive = 2,
+    } TypeKind;
+    ubyte Flags <format=hex, edit=flags>;
+    ubyte TypeCode;
+    ubyte Unused_0x10;
+    byte Empty;
+    ubyte Alignment <format=hex, comment="Used to check if a component is compatible before applying the schema.">;
+    ubyte RefComponentCount;
+    uint64 Hash1 <format=hex, comment="Used to check if a component is compatible before applying the schema.">;
+    uint64 Hash2 <format=hex, comment="Used to check if a component is compatible before applying the schema.">;
+    byte Unused_0x23;
+    IdUnion BaseComponentRecordId;
+    int Unused_0x28;
+    IdUnion ComponentName <comment="Must be ordered by this for BSearch">;
+    IdUnion FieldsStartId;
+    IdUnion UnkComponentId;
+    IdUnion ComponentValueInfoId;
+    IdUnion Unk0x40TableId <comment="Appears unused">;
+    IdUnion DefaultValueDataOffset;
+    int Field_0x44;
+    IdUnion RefComponentsStartId;
+    
+    local int cPos = FTell();
+    if (this.ComponentValueInfoId.Type != 0)
+    {   
+        local int compValueInfoEntryOffset = (startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.ComponentToFieldValueInfosOffset) + (this.ComponentValueInfoId.Id * 4);
+        local int fieldValueInfoId = ReadInt(compValueInfoEntryOffset) & 0xFFFFFF;
+        local int fieldValueInfoEntryOffset = (startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.FieldValueInfosOffset) + (fieldValueInfoId * 4);
+        local int valueTableOffset = ReadInt(fieldValueInfoEntryOffset) & 0xFFFFFF;
+        
+        FSeek(startof(ValueTable) + valueTableOffset);
+        PrismValueInfo ValueInfo <name="[Value Info]">;
+    }
+    
+    if (this.DefaultValueDataOffset.Type != 0)
+    {
+        FSeek(startof(ValueTable) + DefaultValueDataOffset.Id);
+        int DefaultSize <format=hex, name="[Default Size]">;
+        byte DefaultValueData[DefaultSize] <name="[Default Value Data]">;
+    }
+    FSeek(cPos);
+    
+} ComponentDefs[PrismSchemaBinaryHeader.Counts.ComponentDefCount] 
+    <comment="Must be ordered by ComponentName", bgcolor=cBlue, optimize=false>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.FieldDefsOffset);
+struct
+{
+    int ByteSize <comment="Used to check if a component is compatible before applying the schema.">;
+    int MemberOffset <format=hex, comment="Where this field is located within a component. Used to check if a component is compatible before applying the schema.">;
+    short Unused_0x08;
+    short Unused_0x0A;
+    uint Flags <format=hex, edit=flags>;
+    IdUnion FieldName  <comment="Must be ordered by this for BSearch">;
+    IdUnion FieldValueInfoId;
+    IdUnion DefaultValueOffset <comment="Contains the default value bytes.">;
+    IdUnion Field_0x1C;
+    IdUnion ParentComponentId;
+    
+    local int cPos = FTell();
+    local int descPos = -1;
+    if (FieldValueInfoId.Type != 0)
+    {   
+        local int fieldValueInfoEntryOffset = (startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.FieldValueInfosOffset) + (this.FieldValueInfoId.Id * 4);
+        local int valueTableOffset = ReadInt(fieldValueInfoEntryOffset) & 0xFFFFFF;
+        descPos = startof(ValueTable) + valueTableOffset + 4;   // skip size
+        
+        FSeek(startof(ValueTable) + valueTableOffset);
+        PrismValueInfo ValueInfo <name="[Value Info]">;
+    }
+    
+    if (DefaultValueOffset.Type != 0)
+    {
+        FSeek(startof(ValueTable) + DefaultValueOffset.Id);
+        int DefaultSize <format=hex, name="[Default Size]">;
+        PrismValue DefaultValueData(descPos) <name="[Default Value Data]">;
+    }
+    FSeek(cPos);
+} FieldDefs[PrismSchemaBinaryHeader.Counts.FieldDefCount] <bgcolor=cLtBlue, optimize=false,
+     comment="Must be ordered by FieldName for BSearch">;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.EntriesOffset0x40);
+struct
+{
+    int Unk;
+    IdUnion ComponentId;
+    IdUnion ValueDataOffset;
+} UnkTable0x40[PrismSchemaBinaryHeader.Counts.Count_0x6C] <comment="Appears unused.", optimize=false, bgcolor=cGreen>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.BuiltinComponentRefToComponentsOffset);
+IdUnion BuiltinComponentToId[PrismSchemaBinaryHeader.Counts.BuiltinComponentRefToComponentCount] <bgcolor=cGreen>;
+    
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.RefComponentsOffset);
+IdUnion RefComponents[PrismSchemaBinaryHeader.Counts.RefComponentCount] <bgcolor=cRed>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.FieldValueInfosOffset);
+IdUnion FieldValueInfos[PrismSchemaBinaryHeader.Counts.FieldValueInfoCount] <bgcolor=cRed>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.ComponentToFieldValueInfosOffset);
+IdUnion ComponentToFieldValueInfos[PrismSchemaBinaryHeader.Counts.ComponentToFieldValueInfoCount] <bgcolor=cRed>;
+
+FSeek(startof(PrismSchemaBinaryHeader) + PrismSchemaBinaryHeader.Offsets.PrismIdentifierLUTOffset);
+struct PrismIdentifierLUT
+{
+    uint64 PrismIdentifier <format=hex>;
+    IdUnion Index;
+    int pad;
+} Identifiers[PrismSchemaBinaryHeader.Counts.PrismIdentifierLUTEntryCount] <bgcolor=cWhite, comment="Ordered for binarysearch", 
+    read=Str("0x%LX", PrismIdentifier), optimize=false>;
